@@ -14,4 +14,6 @@ export class Appointment{
         date_attention: Date;
         cron_state: number;
         confimation: string;
+        modalidad: string;
+        teleconsulta_link: string;
 }

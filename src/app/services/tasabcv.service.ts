@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { map, Observable, Subject, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Tasabcv } from '../models/tasabcba';
 
@@ -12,6 +12,10 @@ const baseUrl = environment.backend_node;
 export class TasadollarbcvService {
 
   public tasadollarbcv!: Tasabcv;
+
+  // 🔔 Canal reactivo para avisar a cualquier componente que las tasas cambiaron
+  private _tasaActualizada$ = new Subject<void>();
+  public tasaActualizada$ = this._tasaActualizada$.asObservable();
 
   constructor(private http: HttpClient) { }
 
@@ -65,5 +69,12 @@ export class TasadollarbcvService {
   deleteTasaBcv(id: any): Observable<any> {
     const url = `${baseUrl}/tasadollarbcv/borrar/${id}`;
     return this.http.delete(url, this.headers);
+  }
+
+ actualizarTasasBcv() {
+    const url = `${baseUrl}/tasas/tasks/sync-tasa-bcv`;
+    return this.http.get<any>(url, this.headers).pipe(
+      tap(() => this._tasaActualizada$.next()) // <-- Avisa al sincronizar BCV (Dólar y Euro)
+    );
   }
 }

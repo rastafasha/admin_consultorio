@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { SettignService } from '../../services/settigs.service';
@@ -48,7 +48,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   public clinic: any;
   public nombreDesplegable: string = '';
   public esClinica: boolean = false; // Flag que determinará el comportamiento global
-public clinicaid:any;
+  public clinicaid: any;
+
 
   constructor(
     public router: Router,
@@ -74,6 +75,8 @@ public clinicaid:any;
   }
 
   ngOnInit(): void {
+
+
     // 🛑 CORRECCIÓN CRÍTICA: No asumimos que está suscrito solo por el permiso del navegador.
     // Inicializamos en false hasta que el backend o el flujo confirmen la existencia del registro.
     this.pushService.isSubscribed$.next(false);
@@ -85,10 +88,10 @@ public clinicaid:any;
       this.user = user;
       if (user) {
         this.verificarSuscripcionRealEnServidor(user.id);
-        
+
         // 🟢 Sincronizamos la carga inicial con la ruta limpia
         this.notifService.cargarContadorInicial(user.id.toString());
-        
+
         // 🔥 ESCUCHADOR DINÁMICO ADICIONAL: Acoplamos el WebSocket al ID del médico logueado
         if (this.notifService['socket']) {
           this.notifService['socket'].off(`notificacion-usuario-${user.id}`);
@@ -109,17 +112,28 @@ public clinicaid:any;
         this.getDoctor();
       }
     });
-    
+
+
 
     this.getUserRemoto();
+
+
   }
 
-  getUserRemoto(){
-    this.personalService.getUser(this.user.id).subscribe((resp:any)=>{
+  admitirPaciente(citaId: string | number) {
+  this.notifService.admitirPacienteTeleconsulta(citaId);
+}
+
+cerrarAlertaEspera() {
+  this.notifService.pacienteEnEspera$.next(null);
+}
+
+  getUserRemoto() {
+    this.personalService.getUser(this.user.id).subscribe((resp: any) => {
       this.usuario = resp.user;
       this.clinicaid = resp.user.clinica_id
       this.getSettings();
-    })  
+    })
   }
 
   /**
@@ -144,12 +158,12 @@ public clinicaid:any;
       this.settings = resp.setting;
       this.setting_selectedId = resp.setting.id;
       this.avatar_setting = resp.setting.avatar;
-      
+
       // Si es consultorio, dependemos del nombre guardado en Laravel
       if (!this.isClinicMode) {
         this.name_setting = resp.setting.name;
       }
-      
+
       this.resolverNombreHeader();
     });
   }
@@ -159,7 +173,7 @@ public clinicaid:any;
       // 🏢 VERCEL BUILD CLINICA: Consume de Node.js / MongoDB usando el Slug de la URL
       const slug = this.clinicaService.obtenerSlugDeUrl();
       this.clinicaService.getClinicaBySlugCached(slug).subscribe((clinica: ConsultorioCRM | null) => {
-        
+
         this.clinic = clinica
         if (clinica) {
           this.nombreDesplegable = clinica.name; // Ej: "Clínica Metropolitana" desde el CRM
@@ -171,7 +185,7 @@ public clinicaid:any;
       // 🩺 VERCEL BUILD CONSULTORIO: Comportamiento tradicional (Nombre setting + Médico)
       const doctorNombre = this.user ? `Dr(a). ${this.user.name} ${this.user.surname}` : '';
       const centroNombre = this.name_setting ? `${this.name_setting}` : '';
-      
+
       this.nombreDesplegable = `${centroNombre} ${doctorNombre}`.trim();
     }
   }

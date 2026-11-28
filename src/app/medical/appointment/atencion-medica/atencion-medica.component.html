@@ -108,59 +108,84 @@
                                 </div>
                             </div>
                             <!-- fin paciente -->
-                            <div class="col-12 py-4">
-                                <h4>Diagnostico</h4>
-                                <!-- activar dictado -->
-                                <div class="switch-wrapper">
-                                    <div class="mini-spinner" *ngIf="isListening"></div>
-                                    <label class="switch">
-                                        <input type="checkbox" (change)="toggleDictado($event)">
-                                        <span class="slider round"></span>
-                                    </label>
-                                    <p *ngIf="!isListening">Activar dictado</p>
-                                    <p *ngIf="isListening">Escuchando dictado</p>
-                                </div>
-                            </div>
-                            <div class="row align-items-center">
-                                <div class="col-12">
-                                    <div class="form-group local-forms">
-                                        <label>Diagnostico/Revisión <span class="login-danger">*</span></label>
-                                        <!-- 🔥 Añadimos #inputCitaDiagnostico aquí -->
-                                        <textarea class="form-control" name="description" #inputCitaDiagnostico
-                                            [(ngModel)]="description" rows="4" cols="30"></textarea>
+
+                            <div class="row">
+                                @if (appointment_selected?.modalidad === 'online' && appointment_selected?.id) {
+                                <div class="col-lg-5 mb-3">
+                                    <div class="sticky-top" style="top: 80px;">
+                                        @defer {
+                                        <app-video-llamada-sala 
+                                            [citaId]="appointment_selected.id.toString()" 
+                                            rol="DOCTOR" 
+                                            [nombreUsuario]="appointment_selected.user?.full_name || appointment_selected.doctor?.email || 'Doctor'" 
+                                            [userId]="appointment_selected.doctor_id.toString()">
+                                        </app-video-llamada-sala>
+                                        } @placeholder {
+                                        <div class="p-4 text-center bg-light rounded">Preparando módulo de video...
+                                        </div>
+                                        }
                                     </div>
                                 </div>
-                            </div>
+                                }
 
-                            <div class="row align-items-center">
-                                <div class="col-xs-12 col-sm-6">
-                                    <div class="row">
+                                <div [ngClass]="modalidad === 'online' ? 'col-lg-7' : 'col-12'">
+                                    <!-- Tu formulario actual de evolución, laboratorio y receta_medica -->
 
-                                        <div class="col-12 ">
-                                            <div class="form-group local-forms">
-                                                <label>Nombre de Medicamento<span class="login-danger">*</span></label>
-                                                <!-- 🔥 Añadimos #inputCitaMedicamento -->
-                                                <input class="form-control" name="name_medical" #inputCitaMedicamento
-                                                    [(ngModel)]="name_medical" type="text">
-                                            </div>
-                                        </div>
-                                        <div class="col-12 ">
-                                            <div class="form-group local-forms">
-                                                <label>Uso<span class="login-danger">*</span></label>
-                                                <!-- 🔥 Añadimos #inputCitaUso -->
-                                                <input class="form-control" name="uso" #inputCitaUso [(ngModel)]="uso"
-                                                    type="text">
-                                            </div>
-                                        </div>
-
-                                        <div class="col-12 mb-3">
-                                            <button class="btn btn-primary btn-sm" (click)="addMedicamento()">+
-                                                Agregar</button>
+                                    <div class="col-12 py-4">
+                                        <h4>Diagnostico</h4>
+                                        <!-- activar dictado -->
+                                        <div class="switch-wrapper">
+                                            <div class="mini-spinner" *ngIf="isListening"></div>
+                                            <label class="switch">
+                                                <input type="checkbox" (change)="toggleDictado($event)">
+                                                <span class="slider round"></span>
+                                            </label>
+                                            <p *ngIf="!isListening">Activar dictado</p>
+                                            <p *ngIf="isListening">Escuchando dictado</p>
                                         </div>
                                     </div>
-                                </div>
-                                <div class="col-xs-12 col-sm-6">
-                                    <!-- <div class="col-xs-12 col-sm-3">
+                                    <div class="row align-items-center">
+                                        <div class="col-12">
+                                            <div class="form-group local-forms">
+                                                <label>Diagnostico/Revisión <span class="login-danger">*</span></label>
+                                                <!-- 🔥 Añadimos #inputCitaDiagnostico aquí -->
+                                                <textarea class="form-control" name="description" #inputCitaDiagnostico
+                                                    [(ngModel)]="description" rows="4" cols="30"></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row align-items-center">
+                                        <div class="col-xs-12 col-sm-6">
+                                            <div class="row">
+
+                                                <div class="col-12 ">
+                                                    <div class="form-group local-forms">
+                                                        <label>Nombre de Medicamento<span
+                                                                class="login-danger">*</span></label>
+                                                        <!-- 🔥 Añadimos #inputCitaMedicamento -->
+                                                        <input class="form-control" name="name_medical"
+                                                            #inputCitaMedicamento [(ngModel)]="name_medical"
+                                                            type="text">
+                                                    </div>
+                                                </div>
+                                                <div class="col-12 ">
+                                                    <div class="form-group local-forms">
+                                                        <label>Uso<span class="login-danger">*</span></label>
+                                                        <!-- 🔥 Añadimos #inputCitaUso -->
+                                                        <input class="form-control" name="uso" #inputCitaUso
+                                                            [(ngModel)]="uso" type="text">
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-12 mb-3">
+                                                    <button class="btn btn-primary btn-sm" (click)="addMedicamento()">+
+                                                        Agregar</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xs-12 col-sm-6">
+                                            <!-- <div class="col-xs-12 col-sm-3">
 
                                         <div class="form-group ">
                                             <div _ngcontent-rhp-c92="" class="card-header d-flex justify-content-between align-items-center">
@@ -172,76 +197,82 @@
                                             </div>
                                         </div>
                                     </div> -->
-                                    <div class="table-responsive">
-                                        <table class="table mb-0">
-                                            <thead>
-                                                <tr>
-                                                    <th>Descripción</th>
-                                                    <th>Acción</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr *ngFor="let medicina of medical; let i = index">
-                                                    <td>
-                                                        Medicamento: {{medicina.name_medical}}
-                                                        <br>
-                                                        uso: {{medicina.uso}}
-                                                    </td>
-                                                    <td>
-                                                        <button class="btn btn-danger btn-sm"
-                                                            (click)="deleteMedical(i)">x</button>
-                                                    </td>
-                                                </tr>
+                                            <div class="table-responsive">
+                                                <table class="table mb-0">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Descripción</th>
+                                                            <th>Acción</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr *ngFor="let medicina of medical; let i = index">
+                                                            <td>
+                                                                Medicamento: {{medicina.name_medical}}
+                                                                <br>
+                                                                uso: {{medicina.uso}}
+                                                            </td>
+                                                            <td>
+                                                                <button class="btn btn-danger btn-sm"
+                                                                    (click)="deleteMedical(i)">x</button>
+                                                            </td>
+                                                        </tr>
 
-                                            </tbody>
-                                        </table>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="row align-items-center">
+                                        <!-- validaciones -->
+                                        <div class="form-group row" *ngIf="text_success">
+                                            <div class="col-12">
+                                                <div class="alert alert-success alert-dismissible fade show"
+                                                    role="alert">
+                                                    <strong>Exito!</strong>{{text_success}}.
+                                                    <button type="button" class="btn-close" data-bs-dismiss="alert"
+                                                        aria-label="Close">
+                                                        <span aria-hidden="true"> </span>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group row" *ngIf="text_validation">
+                                            <div class="col-12">
+                                                <div class="alert alert-warning alert-dismissible fade show"
+                                                    role="alert">
+                                                    <strong>!</strong> {{ text_validation }}.
+                                                    <button type="button" class="btn-close" data-bs-dismiss="alert"
+                                                        aria-label="Close">
+                                                        <span aria-hidden="true"> </span>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- validaciones -->
+                                        <div class="col-12 mt-4">
+                                            <div class="doctor-submit text-end">
+                                                <!-- 1. Botón Solo Guardar (Para registrar la consulta en BD y salir) -->
+                                                <button type="button" class="btn btn-outline-primary submit-form me-2"
+                                                    (click)="save(false)">
+                                                    <i class="fa fa-save"></i> Guardar
+                                                </button>
+
+                                                <!-- 2. Botón Unificado (El preferido: Respalda en BD y abre la ticketera al instante) -->
+                                                <button type="button" class="btn btn-primary submit-form"
+                                                    (click)="save(true)">
+                                                    <i class="fa fa-print"></i> Guardar e Imprimir Récipe
+                                                </button>
+                                            </div>
+                                        </div>
+
                                     </div>
                                 </div>
-
                             </div>
 
-                            <div class="row align-items-center">
-                                <!-- validaciones -->
-                                <div class="form-group row" *ngIf="text_success">
-                                    <div class="col-12">
-                                        <div class="alert alert-success alert-dismissible fade show" role="alert">
-                                            <strong>Exito!</strong>{{text_success}}.
-                                            <button type="button" class="btn-close" data-bs-dismiss="alert"
-                                                aria-label="Close">
-                                                <span aria-hidden="true"> </span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="form-group row" *ngIf="text_validation">
-                                    <div class="col-12">
-                                        <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                                            <strong>!</strong> {{ text_validation }}.
-                                            <button type="button" class="btn-close" data-bs-dismiss="alert"
-                                                aria-label="Close">
-                                                <span aria-hidden="true"> </span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- validaciones -->
-                                <div class="col-12 mt-4">
-                                    <div class="doctor-submit text-end">
-                                        <!-- 1. Botón Solo Guardar (Para registrar la consulta en BD y salir) -->
-                                        <button type="button" class="btn btn-outline-primary submit-form me-2"
-                                            (click)="save(false)">
-                                            <i class="fa fa-save"></i> Guardar
-                                        </button>
-
-                                        <!-- 2. Botón Unificado (El preferido: Respalda en BD y abre la ticketera al instante) -->
-                                        <button type="button" class="btn btn-primary submit-form" (click)="save(true)">
-                                            <i class="fa fa-print"></i> Guardar e Imprimir Récipe
-                                        </button>
-                                    </div>
-                                </div>
-
-                            </div>
 
                         </form>
 

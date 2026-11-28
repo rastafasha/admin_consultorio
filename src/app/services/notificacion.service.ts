@@ -36,6 +36,8 @@ export class NotificacionService {
   private unreadCountSub = new BehaviorSubject<number>(0);
   public unreadCount$ = this.unreadCountSub.asObservable();
 
+  public pacienteEnEspera$ = new BehaviorSubject<any>(null);
+
   public listaNotificaciones: Notificacion[] = [];
   private socket!: Socket;
 
@@ -136,7 +138,29 @@ export class NotificacionService {
       const userObj = userString ? JSON.parse(userString) : null;
       if (userObj && userObj.id) {
         this.socket.emit('join-room', userObj.id.toString());
+        
+        // 🩺 UNIRSE A SALA DE TELECONSULTA DEL MÉDICO
+        this.socket.emit('join-clinica', {
+          clinica_id: userObj.clinica_id,
+          medico_id: userObj.id
+        });
       }
+    });
+    // 🏥 ESCUCHAR PACIENTE EN SALA DE ESPERA
+    this.socket.on('alerta-paciente-esperando', (data: any) => {
+      console.log('🔔 PACIENTE EN ESPERA RECIBIDO:', data);
+      this.pacienteEnEspera$.next(data);
+
+      // También mostramos un Toastr persistente para que el doctor lo vea al instante
+      const toast = this.toastr.warning(
+        `${data.mensaje} Haz clic aquí para admitirlo.`,
+        '📹 Teleconsulta en Espera',
+        { timeOut: 0, extendedTimeOut: 0, closeButton: true, tapToDismiss: true }
+      );
+
+      toast.onTap.subscribe(() => {
+        this.admitirPacienteTeleconsulta(data.cita_id);
+      });
     });
 
         // 🚀 EVENTO CORREGIDO: Intercepta la estructura híbrida de Node.js { notificacion, unreadCount }
@@ -163,6 +187,15 @@ export class NotificacionService {
       }
     });
 
+  }
+
+  admitirPacienteTeleconsulta(citaId: string | number) {
+    if (this.socket) {
+      this.socket.emit('medico-admite-paciente', { cita_id: citaId });
+    }
+    this.pacienteEnEspera$.next(null);
+    // Ajusta esta ruta a la vista de atención médica donde tienes <app-videollamada-sala>
+    this.router.navigate(['/appointments/cita-medica/', citaId]); 
   }
 
   cargarContadorInicial(usuarioId: string): void {

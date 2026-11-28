@@ -16,16 +16,19 @@ import { PipesModule } from '../../pipes/pipes.module';
 import { ReusablesModule } from '../../reusables/reusables.module';
 import { SharedModule } from '../../shared/shared.module';
 import { OdontogramaComponent } from './odontograma/odontograma.component';
+import { VideoLlamadaSalaComponent } from './video-llamada-sala/video-llamada-sala.component';
 
 
-@NgModule({ declarations: [
+@NgModule({ 
+    declarations: [
         AppointmentComponent,
         AppointmentFormComponent,
         ListAppointmentsComponent,
         AtencionMedicaComponent,
         ListDocComponent,
         AtenderComponent,
-        OdontogramaComponent
+        OdontogramaComponent,
+        VideoLlamadaSalaComponent
     ],
     exports: [
         AppointmentComponent,
@@ -33,7 +36,8 @@ import { OdontogramaComponent } from './odontograma/odontograma.component';
         ListAppointmentsComponent,
         AtencionMedicaComponent,
         AtenderComponent,
-        OdontogramaComponent
+        OdontogramaComponent,
+        VideoLlamadaSalaComponent
     ], imports: [
         CommonModule,
         AppointmentRoutingModule,

@@ -1,5 +1,7 @@
 <div class="page-wrapper">
     <div class="content">
+
+       
         
         <!-- Page Header -->
         <div class="page-header">
@@ -173,6 +175,7 @@
                 </div>
             </div>
         </div>
+         
         <app-loading *ngIf="isLoading"></app-loading>
         <!-- pacientes y Citas -->
         <div class="row" *ngIf=" !isLoading && doctor.status === 2 && schedule_selecteds !== null">

@@ -49,6 +49,7 @@ export class AtencionMedicaComponent {
   doctor_id: any;
   addressconsultorio: any;
   name_consultorio: any;
+  modalidad: string;
 
   // dictado
   recognition: any;
@@ -117,6 +118,7 @@ export class AtencionMedicaComponent {
       this.n_doc = this.appointment_selected.patient.n_doc;
       this.phone = this.appointment_selected.patient.phone;
       this.name_companion = this.appointment_selected.patient.name_companion;
+      this.modalidad = this.appointment_selected.modalidad;
       this.surname_companion = this.appointment_selected.patient.surname_companion;
       this.addressconsultorio = this.appointment_selected.consultorio.address;
       this.name_consultorio = this.appointment_selected.consultorio.name_consultorio;

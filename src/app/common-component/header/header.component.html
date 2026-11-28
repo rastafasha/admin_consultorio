@@ -120,7 +120,23 @@
 
 
 
-
+@if (notifService.pacienteEnEspera$ | async; as pacienteEnEspera) {
+  <div class="position-fixed bottom-0 end-0 m-4 p-3 bg-dark text-white rounded-4 shadow-lg border border-success" style="z-index: 9999; max-width: 360px;">
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <span class="badge bg-success rounded-pill">Consulta Online</span>
+      <small class="text-white-50">Sala de espera</small>
+    </div>
+    <p class="mb-3 small fw-semibold">{{ pacienteEnEspera.mensaje }}</p>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-success btn-sm flex-grow-1 fw-bold" (click)="admitirPaciente(pacienteEnEspera.cita_id)">
+        <i class="fa fa-video-camera me-1"></i> Admitir y Entrar
+      </button>
+      <button type="button" class="btn btn-outline-light btn-sm" (click)="cerrarAlertaEspera()">
+        Cerrar
+      </button>
+    </div>
+  </div>
+}
 
 
 <app-qracceso #viewQRPaciente></app-qracceso>

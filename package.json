@@ -41,6 +41,7 @@
     "jspdf-autotable": "^5.0.8",
     "lightgallery": "^2.8.2",
     "lite-server": "^2.6.1",
+    "livekit-client": "^2.25.0",
     "ng-apexcharts": "^1.15.0",
     "ng-circle-progress": "^1.7.1",
     "ngx-bootstrap": "^19.0.0",

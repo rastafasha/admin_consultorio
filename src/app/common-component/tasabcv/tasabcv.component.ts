@@ -4,7 +4,7 @@ import { DoctorService } from '../../services/doctor.service';
 import { TasaeurobcvService } from '../../services/tasaeurobcv.service';
 import { TasapersonalizadaService } from '../../services/tasapersonalizada.service';
 import { ClinicaService } from '../../services/clinica.service'; 
-import { switchMap, of, Observable } from 'rxjs';
+import { switchMap, of, Observable, Subscription } from 'rxjs';
 import { SettignService } from '../../services/settigs.service';
 
 @Component({
@@ -14,6 +14,9 @@ import { SettignService } from '../../services/settigs.service';
     standalone: false
 })
 export class TasabcvComponent implements OnInit {
+
+  private subTasa?: Subscription;
+  
   tasa!: number;
   user: any;
   isLoading = false;
@@ -34,7 +37,17 @@ export class TasabcvComponent implements OnInit {
     const USER = localStorage.getItem("user");
     this.user = JSON.parse(USER ? USER : '');
 
+    // 1. Carga inicial
     this.obtenerMonedaYCalcularTasa();
+
+    // 2. Escucha cuando otro componente sincroniza o edita la tasa
+    this.subTasa = this.tasaBcvService.tasaActualizada$.subscribe(() => {
+      this.obtenerMonedaYCalcularTasa();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.subTasa?.unsubscribe();
   }
 
   /**

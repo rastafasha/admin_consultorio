@@ -26,6 +26,7 @@ export class TasabcvEditComponent implements OnInit {
   moneda!: string;
   isEnterpriseDeployment = false;
 activeSettingId: any;
+public sincronizando: boolean = false; 
 
   // 🚀 Inyección moderna libre de constructores rústicos
   private clinicaService = inject(ClinicaService);
@@ -109,6 +110,21 @@ activeSettingId: any;
       this.isLoading = false;
     });
   }
+
+  sincronizarBcv(): void {
+    this.sincronizando = true;
+
+    this.tasaBcvService.actualizarTasasBcv().subscribe({
+      next: (resp) => {
+        this.sincronizando = false;
+      },
+      error: (err) => {
+        this.sincronizando = false;
+        console.error('Error al iniciar la sincronización:', err);
+      }
+    });
+  }
+
 
   save() {
     if (!this.precio_dia || this.precio_dia <= 0) {

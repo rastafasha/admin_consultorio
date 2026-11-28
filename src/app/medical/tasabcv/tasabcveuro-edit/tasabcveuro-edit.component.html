@@ -16,6 +16,16 @@
                     <button (click)="save()" [disabled]="isLoading || !precio_dia" class="btn btn-primary w-100 fw-bold d-flex align-items-center justify-content-center" style="height: 46px; border-radius: 4px;">
                         <i class="bi bi-plus-circle me-2"></i>Agregar Tasa Euro
                     </button>
+
+                    <button 
+                            type="button" 
+                            class="btn btn-primary mt-2" 
+                            (click)="sincronizarBcv()" 
+                            [disabled]="sincronizando">
+                            
+                            <span *ngIf="!sincronizando">🔄 Actualizar Tasas BCV</span>
+                            <span *ngIf="sincronizando">Iniciando...</span>
+                            </button>
                 } @else {
                     <div class="alert alert-warning border-0 p-3 mb-0 d-flex align-items-start">
                         <i class="bi bi-exclamation-triangle-fill me-3 fs-4 text-warning"></i>

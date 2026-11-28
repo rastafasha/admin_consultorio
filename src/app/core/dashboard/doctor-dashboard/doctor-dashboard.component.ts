@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
 import {
   ChartComponent,
   ApexAxisChartSeries,
@@ -24,6 +24,7 @@ import { PatientMService } from '../../../services/patient-m.service';
 import { routes } from '../../../shared/routes/routes';
 import { Subscription } from 'rxjs';
 import { ConsultorioCRM, ClinicaService } from '../../../services/clinica.service';
+
 interface data {
   value: string;
 }
@@ -103,7 +104,7 @@ export class DoctorDashboardComponent {
 
   public user: any;
   public speciality: any;
-  public moneda: string = ''; 
+  public moneda: string = '';
 
   public appointment_pendings: any = [];
   public doctorPatientList: any = [];
@@ -112,9 +113,10 @@ export class DoctorDashboardComponent {
   public doctor: any = [];
   public schedule_selecteds: any = [];
   // 🏢 VARIABLES ENTERPRISE: Almacena los datos del CRM de Node.js [5]
-    public clinicaSelected: ConsultorioCRM | null = null;
-    private clinicaSubscription!: Subscription;
-    isLoadingData = false
+  public clinicaSelected: ConsultorioCRM | null = null;
+  private clinicaSubscription!: Subscription;
+  isLoadingData = false;
+
 
 
   @ViewChild('modalInstrucciones') modal!: ModalInstruccionesComponent;
@@ -177,7 +179,7 @@ export class DoctorDashboardComponent {
     public doctorService: DoctorService,
     public patientService: PatientMService,
     public activatedRoute: ActivatedRoute,
-    private clinicaService : ClinicaService,
+    private clinicaService: ClinicaService,
   ) {
     this.chartOptionsOne = {
       chart: {
@@ -331,8 +333,13 @@ export class DoctorDashboardComponent {
   ngOnInit(): void {
     this.doctorService.closeMenuSidebar();
     window.scrollTo(0, 0);
+
     const USER = localStorage.getItem("user");
-    this.user = JSON.parse(USER ? USER : '');
+    const token = localStorage.getItem('token');
+    this.user = USER ? JSON.parse(USER) : null;
+
+    if (!this.user) return;
+
     this.doctor_id = this.user.id;
     this.sincronizarContextoClinica();
 
@@ -341,14 +348,17 @@ export class DoctorDashboardComponent {
     } else {
       this.getDoctors();
     }
+
   }
+
+
 
   /**
    * 🏛️ Consume la API de Node.js a través de la caché reactiva de ClinicaService [5]
    */
   sincronizarContextoClinica(): void {
     this.isLoadingData = true;
-    
+
     // 1. Extraemos el subdominio/slug (ej: 'clinica-prueba') [5]
     const slug = this.clinicaService.obtenerSlugDeUrl();
 
@@ -359,7 +369,7 @@ export class DoctorDashboardComponent {
           if (clinica) {
             this.clinicaSelected = clinica;
             // console.log(`🏢 [Dashboard CRM] Conectado al entorno corporativo: ${clinica.name}`);
-            
+
             // 🎨 Inyectamos los colores de la clínica en la cabecera del DOM en caliente [5]
             this.clinicaService.aplicarEstilosDinamicos(clinica.css_personalizado);
           }
@@ -380,7 +390,7 @@ export class DoctorDashboardComponent {
   }
 
 
- getDoctor() {
+  getDoctor() {
     // 🚀 Activamos de forma única y centralizada las pantallas de carga
     this.isLoading = true;
     this.isLoadingDataInicial = true;
@@ -389,45 +399,45 @@ export class DoctorDashboardComponent {
     this.doctorService.showDoctorProfile(this.doctor_id).subscribe((resp: any) => {
       this.doctor = resp.doctor;
       this.speciality = resp.doctor.speciality;
-      
+
       // Manejo seguro del listado paginado
       this.appointment_pendings = resp.appointment_pendings?.data ?? resp.appointment_pendings ?? [];
       this.appointments = resp.appointments ?? [];
       this.schedule_selecteds = resp.schedule_selecteds ?? [];
-      
+
       // 🚀 Encadenamos las llamadas del Dashboard y la moneda de forma limpia
       this.getDoctorMoneda();
       this.dashboardDoctorProfileYear();
-      
+
       // Llamamos a las estadísticas y ella misma se encargará de apagar el Loading general
       this.dashboardDoctorProfile();
     });
   }
- getDoctorMoneda() {
-  this.doctorService.showDoctorMoneda(this.doctor.id).subscribe((resp: any) => {
-    // Esto es correcto ya que tu backend devuelve { moneda: 'PERSONALIZADA' }
-    this.moneda = resp.moneda; 
-    // console.log("Moneda asignada:", this.moneda);
-  });
-}
+  getDoctorMoneda() {
+    this.doctorService.showDoctorMoneda(this.doctor.id).subscribe((resp: any) => {
+      // Esto es correcto ya que tu backend devuelve { moneda: 'PERSONALIZADA' }
+      this.moneda = resp.moneda;
+      // console.log("Moneda asignada:", this.moneda);
+    });
+  }
 
-// Cambia de función a un "getter"
-get opcionesMoneda() {
-  const esPersonalizada = this.moneda === 'PERSONALIZADA';
-  const simbolosMoneda: { [key: string]: string } = { 
-    'USD': '$', 'EUR': '€', 'GBP': '£', 'ARS': '$', 'MXN': '$', 'COP': '$' 
-  };
-  
-  const simboloFinal = simbolosMoneda[this.moneda] || (this.moneda ? `${this.moneda} ` : '$');
+  // Cambia de función a un "getter"
+  get opcionesMoneda() {
+    const esPersonalizada = this.moneda === 'PERSONALIZADA';
+    const simbolosMoneda: { [key: string]: string } = {
+      'USD': '$', 'EUR': '€', 'GBP': '£', 'ARS': '$', 'MXN': '$', 'COP': '$'
+    };
 
-  return {
-    duration: 2,
-    decimalPlaces: 2,
-    prefix: esPersonalizada ? '$p' : simboloFinal,
-    separator: ',',
-    decimal: '.'
-  };
-}
+    const simboloFinal = simbolosMoneda[this.moneda] || (this.moneda ? `${this.moneda} ` : '$');
+
+    return {
+      duration: 2,
+      decimalPlaces: 2,
+      prefix: esPersonalizada ? '$p' : simboloFinal,
+      separator: ',',
+      decimal: '.'
+    };
+  }
 
 
 
@@ -460,7 +470,7 @@ get opcionesMoneda() {
     this.dashboardService.dashboardDoctor(data).subscribe((resp: any) => {
       // 🚀 CORREGIDO: Mapeo exacto basado en las llaves que te devuelve el JSON de tu servidor
       this.num_appointments_current = resp.num_appointments_current ?? 0;
-      this.num_appointments_before = resp.num_appointments_before ?? 0; 
+      this.num_appointments_before = resp.num_appointments_before ?? 0;
       this.porcentaje_d = resp.porcentaje_d ?? 0;
 
       this.num_appointments_attention_current = resp.num_appointments_attention_current ?? 0;
@@ -485,7 +495,7 @@ get opcionesMoneda() {
       if (resp.schedule_selecteds) {
         this.schedule_selecteds = resp.schedule_selecteds;
       }
-      
+
       if (resp.appointment_pendings) {
         this.appointment_pendings = resp.appointment_pendings?.data ?? resp.appointment_pendings ?? [];
       }

@@ -6,6 +6,7 @@ import { TasaeurobcvService } from '../../../services/tasaeurobcv.service';
 import { ClinicaService } from '../../../services/clinica.service';
 import { SettignService } from '../../../services/settigs.service';
 import { switchMap, of } from 'rxjs';
+import { TasadollarbcvService } from '../../../services/tasabcv.service';
 
 @Component({
   selector: 'app-tasabcveuro-edit',
@@ -26,11 +27,13 @@ export class TasabcveuroEditComponent implements OnInit {
   moneda!: string;
   isEnterpriseDeployment = false;
 activeSettingId: any;
+public sincronizando: boolean = false; 
 
   private clinicaService = inject(ClinicaService);
   private settingService = inject(SettignService);
   private doctorService = inject(DoctorService);
   private tasaEuroBcvService = inject(TasaeurobcvService);
+  private tasaBcvService = inject(TasadollarbcvService);
 
   ngOnInit(): void {
     window.scrollTo(0, 0);
@@ -92,6 +95,21 @@ activeSettingId: any;
       this.isLoading = false;
     });
   }
+
+  sincronizarBcv(): void {
+    this.sincronizando = true;
+
+    this.tasaBcvService.actualizarTasasBcv().subscribe({
+      next: (resp) => {
+        this.sincronizando = false;
+      },
+      error: (err) => {
+        this.sincronizando = false;
+        console.error('Error al iniciar la sincronización:', err);
+      }
+    });
+  }
+
 
   save() {
     if (!this.precio_dia || this.precio_dia <= 0) return;

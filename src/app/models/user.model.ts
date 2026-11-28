@@ -24,6 +24,8 @@ export class User {
     status: string;
     roles:Role;
     permissions:Permissions;
+    acepta_teleconsulta:string;
+    precio_teleconsulta:string;
     addresses!: DoctorAddress[]; 
 }
 export type Permissions = string[];
