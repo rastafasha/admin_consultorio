@@ -17,6 +17,7 @@ import { ReusablesModule } from '../../reusables/reusables.module';
 import { SharedModule } from '../../shared/shared.module';
 import { OdontogramaComponent } from './odontograma/odontograma.component';
 import { VideoLlamadaSalaComponent } from './video-llamada-sala/video-llamada-sala.component';
+import { ReproductorConsultaComponent } from './reproductor-consulta/reproductor-consulta.component';
 
 
 @NgModule({ 
@@ -28,7 +29,8 @@ import { VideoLlamadaSalaComponent } from './video-llamada-sala/video-llamada-sa
         ListDocComponent,
         AtenderComponent,
         OdontogramaComponent,
-        VideoLlamadaSalaComponent
+        VideoLlamadaSalaComponent,
+        ReproductorConsultaComponent
     ],
     exports: [
         AppointmentComponent,
@@ -37,7 +39,8 @@ import { VideoLlamadaSalaComponent } from './video-llamada-sala/video-llamada-sa
         AtencionMedicaComponent,
         AtenderComponent,
         OdontogramaComponent,
-        VideoLlamadaSalaComponent
+        VideoLlamadaSalaComponent,
+        ReproductorConsultaComponent
     ], imports: [
         CommonModule,
         AppointmentRoutingModule,

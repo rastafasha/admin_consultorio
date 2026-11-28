@@ -110,13 +110,14 @@
                             <!-- fin paciente -->
 
                             <div class="row">
-                                @if (appointment_selected?.modalidad === 'online' && appointment_selected?.id) {
+                                @if (appointment_selected?.modalidad === 'online' && appointment_selected?.id && appointment_selected?.status === 1) {
                                 <div class="col-lg-5 mb-3">
                                     <div class="sticky-top" style="top: 80px;">
                                         @defer {
                                         <app-video-llamada-sala 
                                             [citaId]="appointment_selected.id.toString()" 
-                                            rol="DOCTOR" 
+                                            rol="DOCTOR"
+                                            [permiteGrabar]="permite_grabar_teleconsulta"
                                             [nombreUsuario]="appointment_selected.user?.full_name || appointment_selected.doctor?.email || 'Doctor'" 
                                             [userId]="appointment_selected.doctor_id.toString()">
                                         </app-video-llamada-sala>
@@ -124,6 +125,15 @@
                                         <div class="p-4 text-center bg-light rounded">Preparando módulo de video...
                                         </div>
                                         }
+                                    </div>
+                                </div>
+                                }
+                                @if (appointment_selected?.modalidad === 'online' && appointment_selected?.id && appointment_selected?.status === 2) {
+                                <div class="col-lg-5 mb-3">
+                                    <div class="sticky-top" style="top: 80px;">
+                                        @defer {
+                                        <app-reproductor-consulta [appointmentId]="appointment_selected.id.toString()"> </app-reproductor-consulta>
+                                        } 
                                     </div>
                                 </div>
                                 }

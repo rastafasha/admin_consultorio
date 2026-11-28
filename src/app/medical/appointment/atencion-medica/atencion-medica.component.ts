@@ -50,6 +50,7 @@ export class AtencionMedicaComponent {
   addressconsultorio: any;
   name_consultorio: any;
   modalidad: string;
+  permite_grabar_teleconsulta: boolean = false;
 
   // dictado
   recognition: any;
@@ -104,6 +105,7 @@ export class AtencionMedicaComponent {
     if (!this.user?.id) return;
     this.staffService.getUser(this.user.id).subscribe((resp: any) => {
       this.doctor = resp.user;
+      this.permite_grabar_teleconsulta = resp.user.permite_grabar_teleconsulta;
     });
   }
 

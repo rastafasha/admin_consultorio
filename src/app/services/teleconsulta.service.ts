@@ -1,7 +1,9 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { Room, RoomEvent, Track, RemoteTrack, LocalVideoTrack, createLocalTracks } from 'livekit-client';
 import { environment } from '../../environments/environment';
+import { Observable, tap } from 'rxjs';
+import { AuthService } from './auth.service';
 
 @Injectable({
   providedIn: 'root'
@@ -9,13 +11,21 @@ import { environment } from '../../environments/environment';
 export class TeleconsultaService {
 
   private http = inject(HttpClient);
+  private authService = inject(AuthService);
+  
   private room: Room | null = null;
   private nodeUrl = environment.backend_node;
+  private apiUrl = environment.url_servicios;
 
   // Signals reactivos de Angular 19
   remoteVideoTrack = signal<RemoteTrack | null>(null);
   localVideoTrack = signal<LocalVideoTrack | null>(null);
   conectado = signal<boolean>(false);
+
+  // Signals centralizados para el estado de grabación
+  grabando = signal<boolean>(false);
+  procesandoGrabacion = signal<boolean>(false);
+  egressIdActual = signal<string | null>(null);
 
   obtenerTokenSala(citaId: string, rol: 'DOCTOR' | 'GUEST', nombre: string, userId: string) {
     return this.http.post<any>(`${this.nodeUrl}/teleconsulta/acceso/${citaId}`, {
@@ -106,4 +116,58 @@ export class TeleconsultaService {
     this.remoteVideoTrack.set(null);
     this.conectado.set(false);
   }
+
+    iniciarGrabacion(citaId: string | number, clinicaId: string | number): Observable<any> {
+    const headers = new HttpHeaders({ 'x-token': this.authService.token || '' });
+    this.procesandoGrabacion.set(true);
+
+    return this.http.post<any>(
+      `${this.nodeUrl}/teleconsulta/grabar/iniciar/${citaId}`,
+      { cita_id: citaId, clinica_id: clinicaId },
+      { headers } // 👈 Pasamos los headers en el 3er argumento
+    ).pipe(
+      tap({
+        next: (resp) => {
+          if (resp.ok) {
+            this.grabando.set(true);
+            this.egressIdActual.set(resp.egress_id);
+          }
+          this.procesandoGrabacion.set(false);
+        },
+        error: () => this.procesandoGrabacion.set(false)
+      })
+    );
+  }
+
+  detenerGrabacion(citaId: string | number): Observable<any> {
+    const headers = new HttpHeaders({ 'x-token': this.authService.token || '' });
+    this.procesandoGrabacion.set(true);
+
+    return this.http.post<any>(
+      `${this.nodeUrl}/teleconsulta/grabar/detener/${citaId}`,
+      { cita_id: citaId, egress_id: this.egressIdActual() },
+      { headers } // 👈 Pasamos los headers en el 3er argumento
+    ).pipe(
+      tap({
+        next: (resp) => {
+          if (resp.ok) {
+            this.grabando.set(false);
+            this.egressIdActual.set(null);
+          }
+          this.procesandoGrabacion.set(false);
+        },
+        error: () => this.procesandoGrabacion.set(false)
+      })
+    );
+  }
+
+  obtenerGrabacion(appointmentId: string | number): Observable<any> {
+    const headers = new HttpHeaders({ 'Authorization': 'Bearer ' + this.authService.token });
+    return this.http.get<any>(
+      `${this.apiUrl}/teleconsultas/${appointmentId}/grabacion`,
+      { headers }
+    );
+  }
+
+  
 }

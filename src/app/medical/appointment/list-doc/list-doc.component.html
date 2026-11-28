@@ -153,7 +153,10 @@
                             *ngIf="isPermission('edit_appointment')">
                             <i class="fa-solid fa-pen-to-square m-r-5"></i> Editar</a>
                           <a class="dropdown-item" [routerLink]="['/appointments/cita-medica/', data.id]"
-                            *ngIf="isPermission('view_appointment')"><i class="fa-solid fa-eye m-r-5"></i> Atender </a>
+                            *ngIf="isPermission('view_appointment') && data.status === 1"><i class="fa-solid fa-eye m-r-5"></i> Atender </a>
+                          <a class="dropdown-item" [routerLink]="['/appointments/cita-medica/', data.id]"
+                            *ngIf="isPermission('view_appointment') && data.status === 2 "><i class="fa-solid fa-eye m-r-5"></i> Revisar </a>
+
                           <a class="dropdown-item" [routerLink]="['/appointments/atender/odontograma/', data.id]"
                             *ngIf="speciality.name === 'Odontología'|| speciality.name === 'Cirugía Bucomaxilofacial'|| speciality.name === 'Cirugía Bucal'"><i
                               class="fa-solid fa-pen-to-square m-r-5"></i> Odontograma </a>

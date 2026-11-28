@@ -16,6 +16,9 @@ public teleconsultaService = inject(TeleconsultaService);
   @Input() rol: 'DOCTOR' | 'GUEST' = 'DOCTOR';
   @Input() nombreUsuario!: string;
   @Input() userId!: string;
+  @Input() permiteGrabar: boolean = false; // True solo si rol === 'HOST' y el médico tiene el plan activo
+  @Input() clinicaId: string | number = 1;
+
 
   // ViewChild como Signals
   remoteVideoRef = viewChild<ElementRef<HTMLVideoElement>>('remoteVideo');
@@ -83,6 +86,18 @@ public teleconsultaService = inject(TeleconsultaService);
     this.camActiva.set(nuevoEstado);
     this.teleconsultaService.toggleCam(nuevoEstado);
   }
+
+  toggleGrabacion(): void {
+    if (this.teleconsultaService.procesandoGrabacion()) return;
+
+    if (!this.teleconsultaService.grabando()) {
+      this.teleconsultaService.iniciarGrabacion(this.citaId, this.clinicaId).subscribe();
+    } else {
+      this.teleconsultaService.detenerGrabacion(this.citaId).subscribe();
+    }
+  }
+
+  
 
   ngOnDestroy(): void {
     this.teleconsultaService.desconectar();

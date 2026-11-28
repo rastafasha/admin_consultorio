@@ -26,6 +26,7 @@ export class User {
     permissions:Permissions;
     acepta_teleconsulta:string;
     precio_teleconsulta:string;
+    permite_grabar_teleconsulta:string;
     addresses!: DoctorAddress[]; 
 }
 export type Permissions = string[];
