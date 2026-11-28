@@ -54,11 +54,11 @@ export class DoctorsFormComponent implements OnInit {
 
   public doctor_selected: any;
   public addresSelected: any;
-  user:any;
+  user: any;
 
   // 🏢 VARIABLES ENTERPRISE: Almacena los datos del CRM de Node.js [5]
-    public clinicaSelected: ConsultorioCRM | null = null;
-    private clinicaSubscription!: Subscription;
+  public clinicaSelected: ConsultorioCRM | null = null;
+  private clinicaSubscription!: Subscription;
 
   constructor(
     private fb: FormBuilder,
@@ -80,6 +80,8 @@ export class DoctorsFormComponent implements OnInit {
       education: [''],
       designation: [''],
       address: [''],
+      acepta_teleconsulta: [0],
+      precio_teleconsulta: [0],
       precio_cita: [0],
       // 🏥 NUEVA PROPIEDAD: Array dinámico reactivo para capturar las múltiples sedes
       addresses: this.fb.array([])
@@ -105,37 +107,46 @@ export class DoctorsFormComponent implements OnInit {
     this.loadConfig();
     this.sincronizarContextoClinica();
 
-
+    this.doctorForm.get('acepta_teleconsulta')?.valueChanges.subscribe((acepta: boolean) => {
+      const precioCtrl = this.doctorForm.get('precio_teleconsulta');
+      if (!acepta) {
+        precioCtrl?.setValue(null);
+        precioCtrl?.clearValidators();
+      } else {
+        precioCtrl?.setValidators([Validators.required, Validators.min(0)]);
+      }
+      precioCtrl?.updateValueAndValidity();
+    });
   }
 
   /**
      * 🏛️ Consume la API de Node.js a través de la caché reactiva de ClinicaService [5]
      */
-    sincronizarContextoClinica(): void {
-      this.isLoading = true;
-      
-      // 1. Extraemos el subdominio/slug (ej: 'clinica-prueba') [5]
-      const slug = this.clinicaService.obtenerSlugDeUrl();
-  
-      // 2. Le pegamos a la caché reactiva conectada a Node.js [5]
-      this.clinicaSubscription = this.clinicaService.getClinicaBySlugCached(slug)
-        .subscribe({
-          next: (clinica: ConsultorioCRM | null) => {
-            if (clinica) {
-              this.clinicaSelected = clinica;
-              console.log(`🏢 [Dashboard CRM] Conectado al entorno corporativo: ${clinica.name}`);
-              
-              // 🎨 Inyectamos los colores de la clínica en la cabecera del DOM en caliente [5]
-              this.clinicaService.aplicarEstilosDinamicos(clinica.css_personalizado);
-            }
-            this.isLoading = false;
-          },
-          error: (err) => {
-            console.error('❌ Error sincronizando el dashboard con MongoDB Atlas:', err);
-            this.isLoading = false;
+  sincronizarContextoClinica(): void {
+    this.isLoading = true;
+
+    // 1. Extraemos el subdominio/slug (ej: 'clinica-prueba') [5]
+    const slug = this.clinicaService.obtenerSlugDeUrl();
+
+    // 2. Le pegamos a la caché reactiva conectada a Node.js [5]
+    this.clinicaSubscription = this.clinicaService.getClinicaBySlugCached(slug)
+      .subscribe({
+        next: (clinica: ConsultorioCRM | null) => {
+          if (clinica) {
+            this.clinicaSelected = clinica;
+            console.log(`🏢 [Dashboard CRM] Conectado al entorno corporativo: ${clinica.name}`);
+
+            // 🎨 Inyectamos los colores de la clínica en la cabecera del DOM en caliente [5]
+            this.clinicaService.aplicarEstilosDinamicos(clinica.css_personalizado);
           }
-        });
-    }
+          this.isLoading = false;
+        },
+        error: (err) => {
+          console.error('❌ Error sincronizando el dashboard con MongoDB Atlas:', err);
+          this.isLoading = false;
+        }
+      });
+  }
 
   loadConfig(): void {
     this.isLoading = true
@@ -186,7 +197,9 @@ export class DoctorsFormComponent implements OnInit {
         designation: this.doctor_selected.designation || '',
         gender: this.doctor_selected.gender,
         address: this.doctor_selected.address || '',
-        precio_cita: this.doctor_selected.precio_cita || 0
+        precio_cita: this.doctor_selected.precio_cita || 0,
+        acepta_teleconsulta: this.doctor_selected.acepta_teleconsulta,
+        precio_teleconsulta: this.doctor_selected.precio_teleconsulta || 0
       });
       // 2. 🏥 POBLADO DINÁMICO DEL FORMARRAY DE CONSULTORIOS
       const addressFormArray = this.doctorForm.get('addresses') as FormArray;
@@ -294,9 +307,6 @@ export class DoctorsFormComponent implements OnInit {
 
 
   }
-
-
-
 
 
   getAddress() {
@@ -649,6 +659,8 @@ export class DoctorsFormComponent implements OnInit {
     const formData = new FormData();
     const formValue = this.doctorForm.value;
 
+    const acepta = this.doctorForm.value.acepta_teleconsulta ? 1 : 0;
+
     formData.append('name', formValue.name);
     formData.append('surname', formValue.surname);
     formData.append('mobile', formValue.mobile || '');
@@ -663,7 +675,10 @@ export class DoctorsFormComponent implements OnInit {
     if (formValue.education) formData.append('education', formValue.education);
     if (formValue.designation) formData.append('designation', formValue.designation);
     if (formValue.address) formData.append('address', formValue.address);
+    if (formValue.address) formData.append('address', formValue.address);
     if (formValue.precio_cita) formData.append('precio_cita', formValue.precio_cita.toString());
+    if (formValue.acepta_teleconsulta) formData.append('acepta_teleconsulta', acepta.toString());
+    if (formValue.precio_teleconsulta) formData.append('precio_teleconsulta', acepta ? (this.doctorForm.value.precio_teleconsulta || '0') : '0');
 
     if (this.isEditMode) {
       if (formValue.password) formData.append('password', formValue.password);

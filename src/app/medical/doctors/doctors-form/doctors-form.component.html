@@ -110,6 +110,28 @@
                                         </mat-select>
                                     </div>
                                 </div>
+                                <!-- modo teleconsulta -->
+                                <div class="form-group col-12 col-sm-6 col-md-6 col-xl-4">
+                                    <label for="acepta_teleconsulta">Acepta Teleconsulta?</label>
+                                    <div class="switch-wrapper">
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="acepta_teleconsulta"
+                                                formControlName="acepta_teleconsulta">
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                @if (doctorForm.get('acepta_teleconsulta')?.value) {
+                                <div class="col-12 col-sm-4 col-md-4 col-xl-4">
+                                    <div class="form-group local-forms">
+                                        <label>Precio Teleconsulta <span class="login-danger">*</span></label>
+                                        <input class="form-control" formControlName="precio_teleconsulta" type="number"
+                                            min="0" step="0.01" placeholder="Ej. 30">
+                                    </div>
+                                </div>
+                                }
+                                <!-- modo teleconsulta -->
                                 @if (clinicaSelected?.tipoClinica !== 'Clinica') {
                                 <div class="col-12 col-sm-6 col-md-6 col-xl-4">
                                     <div class="form-group local-forms">
@@ -129,27 +151,25 @@
                                         <input class="form-control" formControlName="precio_cita" type="number">
                                     </div>
                                 </div>
-                                
-                                    
-                                    <div class="col-12 col-sm-6 col-md-6 col-xl-4">
-                                        <div class="form-group local-forms">
-                                            <!-- <label>Moneda <span class="required">*</span></label> -->
-                                            <mat-select formControlName="moneda" 
-                                                class="form-control select" placeholder="Select Moneda">
-                                               <mat-option disabled value="">{{'Seleccione Moneda'}}</mat-option>
-                                                <mat-option value="USD">USD</mat-option>
-                                                <mat-option value="EUR">EUR</mat-option>
-                                                <mat-option value="PERSONALIZADA">$ Personalizada</mat-option>
-                                                <!-- 🌍 NUEVAS MONEDAS INTERNACIONALES SOPORTADAS -->
-                                                <!-- <mat-option value="ARS">ARS</mat-option>
+                                <div class="col-12 col-sm-6 col-md-6 col-xl-4">
+                                    <div class="form-group local-forms">
+                                        <!-- <label>Moneda <span class="required">*</span></label> -->
+                                        <mat-select formControlName="moneda" class="form-control select"
+                                            placeholder="Select Moneda">
+                                            <mat-option disabled value="">{{'Seleccione Moneda'}}</mat-option>
+                                            <mat-option value="USD">USD</mat-option>
+                                            <mat-option value="EUR">EUR</mat-option>
+                                            <mat-option value="PERSONALIZADA">$ Personalizada</mat-option>
+                                            <!-- 🌍 NUEVAS MONEDAS INTERNACIONALES SOPORTADAS -->
+                                            <!-- <mat-option value="ARS">ARS</mat-option>
                                                     <mat-option value="CLP">CLP</mat-option>
                                                     <mat-option value="UYU">UYU</mat-option>
                                                     <mat-option value="EGP">EGP</mat-option> -->
-                                            </mat-select>
-                                        </div>
+                                        </mat-select>
                                     </div>
+                                </div>
                                 }
-                                
+
                                 <div class="col-12 col-sm-4 col-md-4 col-xl-4">
                                     <div class="form-group local-top-form">
                                         <label class="local-top">Avatar</label>
@@ -162,7 +182,7 @@
                                     <img *ngIf="IMAGE_PREVISUALIZA" [src]="IMAGE_PREVISUALIZA" style="width: 250px;"
                                         alt="">
                                 </div>
-                                 
+
                                 <!-- SECCIÓN DE CONSULTORIOS MÚLTIPLES (Reemplazo del textarea único) -->
                                 <div class="col-12 mt-3 mb-4" *ngIf="doctorId ">
                                     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -303,7 +323,7 @@
             <div *ngIf="text_validation" class="alert alert-danger" role="alert">
                 {{text_validation}}
             </div>
-            <div class="col-12">
+            <div class="col-12 mb-5" *ngIf="!isLoading">
                 <div class="doctor-submit text-end">
                     <button type="button" class="btn btn-primary submit-form me-2" (click)="save()">Guardar</button>
                 </div>

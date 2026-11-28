@@ -1,1 +1,59 @@
 /* Minimal styles */
+
+.switch-wrapper {
+    display: flex;
+    align-items: center;
+    height: 34px; /* Mantiene la altura estándar de tus form-control de Bootstrap */
+}
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 24px;
+    margin: 0;
+}
+
+/* Ocultamos el checkbox nativo */
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+/* Fondo gris del switch (estado apagado - como en tu foto) */
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #cccccc;
+    transition: 0.3s;
+    border-radius: 34px;
+}
+
+/* Círculo blanco interior */
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.3s;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* Color cuando está activado (true) */
+input:checked + .slider {
+    background-color: #2196F3; /* Cambia este código por el color principal de tu app */
+}
+
+/* Movimiento del círculo a la derecha */
+input:checked + .slider:before {
+    transform: translateX(22px);
+}
